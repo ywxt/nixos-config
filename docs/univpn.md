@@ -12,8 +12,9 @@ documented in `ywxt-work-univpn.template.yaml`); edit with
 `univpn`; the optional `ssh-host-2` renders a second host entry.
 Decrypted values exist only under `/run/secrets` on tmpfs.
 
-The module adds an `Include` to the generated `/etc/ssh/ssh_config`
-pointing at the runtime-only `/run/secrets/rendered/univpn-ssh.conf`.
+Only the account selected by `local.primaryUser` loads the SSH fragment.
+SOPS assigns it to that account with mode `0400`. The system SSH config
+includes `/run/secrets/rendered/univpn-ssh.conf`.
 SOPS renders `Host univpn-work-1` / `univpn-work-2` entries with a
 `netcat-openbsd` `ProxyCommand` through the SOCKS proxy:
 

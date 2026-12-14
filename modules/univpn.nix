@@ -21,7 +21,9 @@ in
   # Add the runtime SOPS fragment through the module's supported hook so both
   # command-line OpenSSH and clients invoking it with the system config see it.
   programs.ssh.extraConfig = ''
-    Include /run/secrets/rendered/univpn-ssh.conf
+    Match localuser ${config.local.primaryUser}
+      Include /run/secrets/rendered/univpn-ssh.conf
+    Host *
   '';
 
   sops = {
@@ -50,7 +52,8 @@ in
     };
 
     templates."univpn-ssh.conf" = {
-      mode = "0444";
+      owner = config.local.primaryUser;
+      mode = "0400";
       content = ''
         Host univpn-work-1
           HostName ${config.sops.placeholder."univpn/ssh-host-1"}

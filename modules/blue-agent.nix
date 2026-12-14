@@ -13,7 +13,7 @@
 #     hardcoded asset code / employee id / hardware serial — is
 #     rendered by sops-nix into
 #     /run/secrets/rendered/blue-agent.json (0400, owned by the
-#     auto-detected agent user); nothing lives in /etc or $HOME;
+#     primary user); nothing lives in /etc or $HOME;
 #   * the agent keeps no state of its own: the 12h throttle uses the
 #     last timestamp in the remote heartbeat array. The one persistent
 #     file is the run log (XDG_STATE_HOME/blue-agent/run.log), which
@@ -31,11 +31,7 @@
 let
   cfg = config.services.blue-agent;
 
-  # Human accounts declared on this host.
-  normalUsers = lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users);
-
-  # Auto-detected: the host's sole human account.
-  agentUser = if lib.length normalUsers == 1 then lib.head normalUsers else null;
+  agentUser = config.local.primaryUser;
 in
 {
   options.services.blue-agent = {
@@ -107,21 +103,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = agentUser != null;
-        message = ''
-          services.blue-agent: the agent user is auto-detected from the host's
-          normal users (users.users.<name>.isNormalUser) and needs exactly one,
-          but this host has ${toString (lib.length normalUsers)}
-          (${lib.concatStringsSep ", " normalUsers}).
-        '';
-      }
-    ];
-
-    # Gated so a failed auto-detection surfaces the assertion above
-    # instead of a null type error.
-    sops = lib.mkIf (agentUser != null) {
+    sops = {
       secrets = {
         "blue-agent/token" = {
           sopsFile = cfg.secretsFile;
@@ -173,6 +155,7 @@ in
 
     systemd.user.services.blue-agent = {
       description = "BlueZone asset heartbeat agent (unprivileged)";
+      unitConfig.ConditionUser = agentUser;
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${cfg.package}/bin/blue-agent";
@@ -180,6 +163,7 @@ in
     };
 
     systemd.user.timers.blue-agent = {
+      unitConfig.ConditionUser = agentUser;
       description = "Daily BlueZone asset heartbeat";
       wantedBy = [ "timers.target" ];
       timerConfig = {

@@ -14,7 +14,7 @@ creation_rules:
           - *ywxt_work
           - *ywxt_ws
           - *recovery
-  - path_regex: secrets/ywxt-work-univpn\.yaml$
+  - path_regex: secrets/ywxt-work-(univpn|tailscale)\.yaml$
     key_groups:
       - age:
           - *ywxt_work

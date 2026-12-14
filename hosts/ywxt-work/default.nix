@@ -12,13 +12,16 @@
     ../../modules/input-method.nix
     ../../modules/space-nav.nix
     ../../modules/monitor.nix
+    ../../modules/primary-user.nix
     ../../modules/nix-settings.nix
     ../../modules/ohos.nix
     ../../modules/sops.nix
     ../../modules/univpn.nix
+    ../../modules/tailscale-client.nix
     ../../modules/blue-agent.nix
   ];
 
+  local.primaryUser = "ywxt";
   networking.hostName = "ywxt-work";
   time.timeZone = "Asia/Shanghai";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -51,7 +54,7 @@
   # registration (asset code + employee id) live encrypted in
   # secrets/ywxt-work-blue-agent.yaml and are rendered by sops-nix to
   # /run/secrets/rendered/blue-agent.json (0400, owned by the
-  # auto-detected agent user).
+  # primary user).
   services.blue-agent.enable = true;
 
   system.stateVersion = "26.05";

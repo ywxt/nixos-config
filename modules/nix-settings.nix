@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   nix = {
@@ -8,10 +8,7 @@
         "flakes"
       ];
       auto-optimise-store = true;
-      trusted-users = [
-        "root"
-        "ywxt"
-      ];
+      trusted-users = [ config.local.primaryUser ];
       substituters = [ "https://mirrors.cernet.edu.cn/nix-channels/store" ];
       extra-substituters = [ "https://noctalia.cachix.org" ];
       extra-trusted-public-keys = [
