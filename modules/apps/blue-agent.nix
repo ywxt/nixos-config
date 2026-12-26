@@ -35,8 +35,6 @@ let
 in
 {
   options.services.blue-agent = {
-    enable = lib.mkEnableOption "BlueZone asset heartbeat agent (unprivileged, user-level timer)";
-
     package = lib.mkPackageOption pkgs "blue-agent" { };
 
     schedule = lib.mkOption {
@@ -68,8 +66,7 @@ in
     # /run/secrets/rendered/blue-agent.json.
     secretsFile = lib.mkOption {
       type = lib.types.path;
-      default = ../secrets/ywxt-work-blue-agent.yaml;
-      description = "sops file carrying the GitCode token and the hardcoded registration.";
+      description = "SOPS file carrying the GitCode token and the hardcoded registration.";
     };
 
     gitcode = {
@@ -102,7 +99,7 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = {
     sops = {
       secrets = {
         "blue-agent/token" = {

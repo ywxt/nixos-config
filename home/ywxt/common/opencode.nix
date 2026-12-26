@@ -5,11 +5,11 @@ let
 in
 {
   sops.secrets."opencode-api-key" = {
-    sopsFile = ../../secrets/ywxt-work-opencode.yaml;
+    sopsFile = ../../../secrets/ywxt-opencode.yaml;
     key = "opencode/api-key";
   };
   sops.secrets."opencode-base-url" = {
-    sopsFile = ../../secrets/ywxt-work-opencode.yaml;
+    sopsFile = ../../../secrets/ywxt-opencode.yaml;
     key = "opencode/base-url";
   };
 

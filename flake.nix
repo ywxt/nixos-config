@@ -28,7 +28,34 @@
       ...
     }:
     let
-      localOverlay = import ./pkgs;
+      localPackagesOverlay = import ./pkgs;
+      pythonDocOverlay = import ./pkgs/python314-doc-workaround.nix;
+      localOverlay = final: prev: (localPackagesOverlay final prev) // (pythonDocOverlay final prev);
+      mkHost =
+        {
+          hostModule,
+          homeModules,
+          primaryUser ? "ywxt",
+        }:
+        nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [
+            { nixpkgs.overlays = [ localOverlay ]; }
+            { local.primaryUser = primaryUser; }
+            hostModule
+            hjem.nixosModules.default
+            {
+              hjem = {
+                specialArgs = { inherit inputs; };
+                users.${primaryUser} = {
+                  enable = true;
+                  imports = homeModules;
+                };
+              };
+            }
+          ];
+        };
     in
     {
       overlays.default = localOverlay;
@@ -65,47 +92,17 @@
         };
       };
 
-      nixosConfigurations.ywxt-ws = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          { nixpkgs.overlays = [ localOverlay ]; }
-          ./hosts/ywxt-ws
-          hjem.nixosModules.default
-          {
-            hjem = {
-              specialArgs = { inherit inputs; };
-              users.ywxt = {
-                enable = true;
-                imports = [
-                  ./home/ywxt
-                  ./home/ywxt/desktop
-                ];
-              };
-            };
-          }
+      nixosConfigurations.ywxt-ws = mkHost {
+        hostModule = ./hosts/ywxt-ws;
+        homeModules = [
+          ./home/ywxt/ws
         ];
       };
 
-      nixosConfigurations.ywxt-work = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          { nixpkgs.overlays = [ localOverlay ]; }
-          ./hosts/ywxt-work
-          hjem.nixosModules.default
-          {
-            hjem = {
-              specialArgs = { inherit inputs; };
-              users.ywxt = {
-                enable = true;
-                imports = [
-                  ./home/ywxt
-                  ./home/ywxt/desktop
-                ];
-              };
-            };
-          }
+      nixosConfigurations.ywxt-work = mkHost {
+        hostModule = ./hosts/ywxt-work;
+        homeModules = [
+          ./home/ywxt/work
         ];
       };
     };

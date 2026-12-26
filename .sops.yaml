@@ -8,7 +8,7 @@ creation_rules:
     key_groups:
       - age:
           - *recovery
-  - path_regex: secrets/ywxt-work-opencode\.yaml$
+  - path_regex: secrets/ywxt-opencode\.yaml$
     key_groups:
       - age:
           - *ywxt_work

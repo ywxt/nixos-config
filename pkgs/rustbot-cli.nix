@@ -1,24 +1,32 @@
 {
   lib,
   fetchgit,
+  git,
+  nodejs,
   python3,
   rustPlatform,
 }:
 
 rustPlatform.buildRustPackage {
   pname = "rustbot-cli";
-  version = "2.0.0";
+  version = "2.1.3";
 
   src = fetchgit {
     url = "https://gitcode.com/xuanwu/rustbot-cli.git";
-    rev = "v2.0.0";
-    hash = "sha256-ncN2gczWulW+5zHvcjoN4wpTfo/sk3rJZZ1jSZm54Yk=";
+    rev = "v2.1.3";
+    hash = "sha256-RTARBYE+OXgyPtYM9sRTGKddb0rHUQE/wpm0WCPelbU=";
   };
 
-  cargoHash = "sha256-3orEuBT+wi89wpT5cGNRwb8+xdtL+ymUqvaVTd6k8B0=";
+  cargoHash = "sha256-mtDiZmlPrixpmzEUSFufbVMMSG9F7ndIpgNBjSNN99E=";
 
-  # Integration tests run the bundled install.py, which requires python3.
-  nativeCheckInputs = [ python3 ];
+  # Integration tests run the bundled install.py (python3), build local git
+  # fixture repositories (git), and verify MCP runtime dependencies by
+  # running the tsx fixture through node (nodejs).
+  nativeCheckInputs = [
+    git
+    nodejs
+    python3
+  ];
 
   # Tests mutate process-wide RUSTBOT_HOME/RUSTBOT_SKILL_ROOT and rely on the
   # repo's .cargo/config.toml RUST_TEST_THREADS=1, which the Nix check hook

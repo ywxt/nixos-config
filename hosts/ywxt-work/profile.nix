@@ -1,0 +1,21 @@
+{
+  imports = [
+    ../../modules/system/hardware-intel.nix
+    ../../modules/system/bluetooth.nix
+    ../../modules/system/boot.nix
+    ../../modules/system/networking.nix
+    ../../modules/system/audio.nix
+    ../../modules/system/desktop.nix
+    ../../modules/system/development.nix
+    ../../modules/system/input-method.nix
+    ../../modules/system/monitor.nix
+    ../../modules/system/nix-settings.nix
+    ../../modules/system/sops.nix
+    ../../modules/users.nix
+    ../../modules/apps/space-nav.nix
+    ../../modules/apps/ohos.nix
+    ../../modules/apps/univpn.nix
+    ../../modules/apps/tailscale-client.nix
+    ../../modules/apps/blue-agent.nix
+  ];
+}

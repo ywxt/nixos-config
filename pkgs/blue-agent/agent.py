@@ -116,7 +116,7 @@ HEARTBEAT_ERROR = ""
 # ----------------------------------------------------------------- config --
 
 # Config resolution: explicit override, sops-nix rendered template
-# (keep in sync with modules/blue-agent.nix), /etc fallback.
+# (keep in sync with modules/apps/blue-agent.nix), /etc fallback.
 if os.environ.get("BLUE_AGENT_CONFIG"):
     CONFIG_FILE = os.environ["BLUE_AGENT_CONFIG"]
 elif os.access("/run/secrets/rendered/blue-agent.json", os.R_OK):

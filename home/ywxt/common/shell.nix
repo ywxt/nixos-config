@@ -19,7 +19,7 @@
   xdg.config.files = {
     "fish/config.fish" = {
       clobber = true;
-      source = ./fish/config.fish;
+      source = ../fish/config.fish;
     };
     "direnv/direnvrc" = {
       clobber = true;

@@ -6,8 +6,8 @@ final: _prev: {
   colloid-kvantum = final.callPackage ./colloid-kvantum.nix { };
   hdc = final.callPackage ./hdc.nix { };
   dayu200-flash = final.callPackage ./dayu200 { };
+  flclash = final.callPackage ./flclash.nix { };
   ohos-build-env = final.callPackage ./ohos-build-env.nix { };
-  project-brain = final.python3Packages.callPackage ./project-brain.nix { };
   rime-huma = final.callPackage ./rime-huma.nix { };
   rustbot-cli = final.callPackage ./rustbot-cli.nix { };
   th-tshyn = final.callPackage ./th-tshyn.nix { };

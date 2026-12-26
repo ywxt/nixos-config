@@ -3,9 +3,9 @@
 - Each host owns an age keypair: private key at `/var/lib/sops-nix/key.txt`
   (root-only, persistent), public key anchored in `.sops.yaml` (`&ywxt_ws`,
   `&ywxt_work`).
-- Secret files are encrypted to their host's key plus the offline
-  `&recovery` key — `ywxt-work-opencode.yaml` additionally to `ywxt-ws` —
-  so the recovery key alone can always decrypt everything.
+- Secret files are encrypted to the host keys that need them plus the offline
+  `&recovery` key. The shared OpenCode file is available to both hosts, while
+  the UniVPN, Tailscale, and Blue Agent files remain work-host specific.
 - Private-key backups live in `secrets/host-keys/<hostname>.key`,
   encrypted to the recovery key only. The repository carries everything
   needed to reinstall a host except the recovery key itself.
@@ -61,7 +61,7 @@ re-encrypt its secrets with `sops updatekeys` (recovery key).
 
 3. Create secrets with `sops secrets/<hostname>-<name>.yaml`. To grant
    the new host access to a shared file such as
-   `secrets/ywxt-work-opencode.yaml`, add its anchor to that rule and
+   `secrets/ywxt-opencode.yaml`, add its anchor to that rule and
    run `sops updatekeys` with the recovery key.
 
 4. Copy the closest host under `hosts/`, adjust hardware and module

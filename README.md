@@ -26,7 +26,9 @@ disk labelled `nixos` with `@`, `@home`, `@nix` subvolumes plus a
 
 ```
 hosts/               Hardware and module selection per host
-modules/             Shared NixOS modules
+modules/apps/        Single-application modules and services
+modules/system/      Host-wide system configuration
+modules/users.nix    User account configuration
 home/ywxt/           Shared hjem configuration (CLI only)
 home/ywxt/desktop/   Desktop add-on: niri, noctalia, themes, kitty, thunar
 pkgs/                Packages exposed through the flake overlay

@@ -1,6 +1,6 @@
 # OpenHarmony development
 
-`ywxt-work` only, via `modules/ohos.nix`:
+`ywxt-work` only, via `modules/apps/ohos.nix`:
 
 - `ohos` — Docker build environments for standard, small and mini
   device systems

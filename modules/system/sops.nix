@@ -164,7 +164,9 @@ in
               restartUnits
               sopsFile
               ;
-            owner = user.user;
+            # The Hjem user key is the system account name. Using it directly
+            # avoids depending on Hjem's internal `user` field.
+            owner = userName;
           }
         ) user.sops.secrets
       ) enabledHjemUsers
