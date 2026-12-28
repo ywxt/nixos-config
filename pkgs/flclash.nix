@@ -18,7 +18,6 @@
   libsecret,
   libX11,
   libxkbcommon,
-  makeWrapper,
   pango,
   patchelf,
   stdenv,
@@ -39,7 +38,6 @@ stdenv.mkDerivation {
     autoPatchelfHook
     binutils
     gnutar
-    makeWrapper
     patchelf
     xz
   ];
@@ -76,14 +74,16 @@ stdenv.mkDerivation {
     mkdir -p "$out"
     ar p "$src" data.tar.xz | tar -xJ -C "$out"
 
+    # The /opt binaries are self-sufficient: the main binary already carries
+    # the bundled lib dir as its first RUNPATH entry (the deb's $ORIGIN/lib,
+    # kept by autoPatchelf), and postFixup adds the dir to the Flutter
+    # engine's RUNPATH for its bare-name FFI dlopen of libnative.so. Plain
+    # symlinks therefore work as bin/ entry points - also for the raw path
+    # FlClash writes into its autostart entry, where a wrapper script's
+    # environment could never follow it.
     mkdir -p "$out/bin"
-    # Flutter's engine (libflutter_linux_gtk.so) dlopens libnative.so by bare
-    # name via FFI, but DT_RUNPATH is non-transitive, so the engine's own
-    # RUNPATH (patched to Nix store deps only) is what gets searched. Expose
-    # the bundled lib dir through LD_LIBRARY_PATH so the lookup succeeds.
-    makeWrapper "$out/opt/FlClash/FlClash" "$out/bin/flclash" \
-      --prefix LD_LIBRARY_PATH : "$out/opt/FlClash/lib"
-    makeWrapper "$out/opt/FlClash/FlClashHelperService" "$out/bin/flclash-helper"
+    ln -s ../opt/FlClash/FlClash "$out/bin/flclash"
+    ln -s ../opt/FlClash/FlClashHelperService "$out/bin/flclash-helper"
 
     mkdir -p "$out/share"
     cp -a "$out/usr/share/." "$out/share/"
@@ -112,8 +112,8 @@ stdenv.mkDerivation {
     # autoPatchelf fills with store deps only. Append the bundled lib dir
     # to the engine's RUNPATH so the raw /opt/FlClash/FlClash binary starts
     # standalone: FlClash's in-app autostart writes that raw path
-    # (Platform.resolvedExecutable) into ~/.config/autostart, where the
-    # wrapper's LD_LIBRARY_PATH cannot follow it.
+    # (Platform.resolvedExecutable) into ~/.config/autostart, and bin/ is
+    # only a symlink with no environment to carry.
     patchelf --add-rpath "$out/opt/FlClash/lib" "$out/opt/FlClash/lib/libflutter_linux_gtk.so"
 
     # The Rust helper refuses to /start a Core whose SHA256 does not match the

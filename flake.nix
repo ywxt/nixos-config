@@ -28,9 +28,7 @@
       ...
     }:
     let
-      localPackagesOverlay = import ./pkgs;
-      pythonDocOverlay = import ./pkgs/python314-doc-workaround.nix;
-      localOverlay = final: prev: (localPackagesOverlay final prev) // (pythonDocOverlay final prev);
+      localOverlay = import ./pkgs;
       mkHost =
         {
           hostModule,
