@@ -20,6 +20,7 @@
   libxkbcommon,
   makeWrapper,
   pango,
+  patchelf,
   stdenv,
   wayland,
   xz,
@@ -39,6 +40,7 @@ stdenv.mkDerivation {
     binutils
     gnutar
     makeWrapper
+    patchelf
     xz
   ];
 
@@ -103,6 +105,16 @@ stdenv.mkDerivation {
 
   postFixup = ''
     autoPatchelf "$out"
+
+    # Flutter's engine (libflutter_linux_gtk.so) dlopens the bundled
+    # libnative.so by bare name via FFI (flutter_rust_bridge), and a bare
+    # name is searched against the *calling object's* DT_RUNPATH, which
+    # autoPatchelf fills with store deps only. Append the bundled lib dir
+    # to the engine's RUNPATH so the raw /opt/FlClash/FlClash binary starts
+    # standalone: FlClash's in-app autostart writes that raw path
+    # (Platform.resolvedExecutable) into ~/.config/autostart, where the
+    # wrapper's LD_LIBRARY_PATH cannot follow it.
+    patchelf --add-rpath "$out/opt/FlClash/lib" "$out/opt/FlClash/lib/libflutter_linux_gtk.so"
 
     # The Rust helper refuses to /start a Core whose SHA256 does not match the
     # value embedded at upstream build time, but autoPatchelf rewrites
