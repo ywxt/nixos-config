@@ -54,10 +54,5 @@
         end
       '';
     };
-    "git/credentials.conf".text = ''
-      [credential]
-        helper = cache --timeout 2592000
-        helper = oauth
-    '';
   };
 }
