@@ -11,5 +11,6 @@
   };
 
   services.flclash.enable = true;
+  services.flclash.autostart = true;
   services.timesyncd.enable = true;
 }
