@@ -89,10 +89,19 @@ stdenv.mkDerivation {
     cp -a "$out/usr/share/." "$out/share/"
     rm -rf "$out/usr"
 
-    substituteInPlace "$out/share/applications/com.follow.clash.desktop" \
-      --replace-fail 'Exec=FlClash %U' 'Exec=flclash %U'
+    desktop="$out/share/applications/com.follow.clash.desktop"
+    urlDesktop="$out/share/applications/flclash-url-handler.desktop"
+    cp "$desktop" "$urlDesktop"
 
-    mv "$out/share/applications/com.follow.clash.desktop" \
+    substituteInPlace "$desktop" \
+      --replace-fail 'Exec=FlClash %U' 'Exec=/run/current-system/sw/bin/systemctl --user start flclash.service'
+    sed -i '/^MimeType=/d' "$desktop"
+
+    substituteInPlace "$urlDesktop" \
+      --replace-fail 'Exec=FlClash %U' 'Exec=/run/current-system/sw/bin/flclash %U'
+    sed -i '/^Type=Application$/a NoDisplay=true' "$urlDesktop"
+
+    mv "$desktop" \
       "$out/share/applications/flclash.desktop"
 
     runHook postInstall
